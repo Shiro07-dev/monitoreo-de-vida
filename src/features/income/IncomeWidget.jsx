@@ -125,6 +125,17 @@ export default function IncomeWidget() {
     cargarTodo();
   };
 
+  // Convierte el monto del input automáticamente al alternar moneda
+  const cambiarMonedaWallet = (nuevaMoneda) => {
+    if (nuevaMoneda === monedaWallet) return;
+    if (nuevaMoneda === 'VES') {
+      setNuevoWallet((Number(walletBalance || 0) * t).toFixed(2));
+    } else {
+      setNuevoWallet(Number(walletBalance || 0).toFixed(2));
+    }
+    setMonedaWallet(nuevaMoneda);
+  };
+
   const guardarWallet = async () => {
     const valor = parseNumber(nuevoWallet);
     if (isNaN(valor)) return alert('Monto inválido');
@@ -166,7 +177,9 @@ export default function IncomeWidget() {
             const currentAmt =
               actualMap[key] !== undefined
                 ? actualMap[key]
-                : Number(((Number(walletBalance || 0) * Number(b.percentage || 0)) / 100).toFixed(2));
+                : Number(
+                    ((Number(walletBalance || 0) * Number(b.percentage || 0)) / 100).toFixed(2)
+                  );
 
             return {
               category: b.category,
@@ -195,7 +208,7 @@ export default function IncomeWidget() {
 
     if (walletBalance < montoUsd) {
       const seguir = window.confirm(
-        `Tu saldo disponible ($${walletBalance.toFixed(2)}) es menor a $${montoUsd.toFixed(
+        `Tu saldo disponible ($${Number(walletBalance || 0).toFixed(2)}) es menor a $${montoUsd.toFixed(
           2
         )}. ¿Aplicar de todas formas y dejar saldo en $0?`
       );
@@ -389,7 +402,7 @@ export default function IncomeWidget() {
             <div className="mt-2 space-y-2">
               <div className="flex gap-1.5">
                 <button
-                  onClick={() => setMonedaWallet('USD')}
+                  onClick={() => cambiarMonedaWallet('USD')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${
                     monedaWallet === 'USD' ? 'bg-emerald-500/40 text-white' : 'bg-white/10 text-gray-300'
                   }`}
@@ -397,7 +410,7 @@ export default function IncomeWidget() {
                   $ USD
                 </button>
                 <button
-                  onClick={() => setMonedaWallet('VES')}
+                  onClick={() => cambiarMonedaWallet('VES')}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold ${
                     monedaWallet === 'VES' ? 'bg-emerald-500/40 text-white' : 'bg-white/10 text-gray-300'
                   }`}
@@ -411,7 +424,7 @@ export default function IncomeWidget() {
                   inputMode="decimal"
                   value={nuevoWallet}
                   onChange={(e) => setNuevoWallet(e.target.value)}
-                  placeholder={monedaWallet === 'USD' ? '202.00' : '190778,78'}
+                  placeholder={monedaWallet === 'USD' ? '202.00' : '190778,70'}
                   className="w-full bg-black/60 border border-emerald-500/50 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none"
                   autoFocus
                 />
@@ -658,7 +671,7 @@ export default function IncomeWidget() {
                     <ArrowRightCircle size={13} />
                     {aplicandoIdx === i
                       ? 'Aplicando...'
-                      : `Aplicar ${fmtMoneda(b.montoBase)} (resta de $${walletBalance.toFixed(0)})`}
+                      : `Aplicar ${fmtMoneda(b.montoBase)} (resta de $${Number(walletBalance || 0).toFixed(0)})`}
                   </button>
                 </div>
               );

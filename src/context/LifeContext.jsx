@@ -134,8 +134,9 @@ export function LifeProvider({ children }) {
     }
   };
 
+  // Precisión de 6 decimales para no perder bolívares al convertir con la tasa
   const actualizarWallet = useCallback(async (nuevoMontoUsd) => {
-    const limpio = Number(Math.max(0, Number(nuevoMontoUsd || 0)).toFixed(2));
+    const limpio = Number(Math.max(0, Number(nuevoMontoUsd || 0)).toFixed(6));
     setWalletBalance(limpio);
     try {
       const { data: existing } = await supabase.from('wallet').select('id').limit(1);
@@ -180,10 +181,14 @@ export function LifeProvider({ children }) {
       if (inserted) incomesData = inserted;
     }
 
-    // 2. Budget plan (migrar si falta Binance o hay solo 3 categorías viejas)
+    // 2. Budget plan (siempre exactamente 4 categorías únicas con Binance)
     let budgetData = bp.data || [];
-    const tieneBinance = budgetData.some((b) => (b.category || '').toLowerCase().includes('binance'));
-    if (budgetData.length === 0 || !tieneBinance) {
+    const nombresUnicos = new Set(
+      budgetData.map((b) => (b.category || '').toLowerCase().trim())
+    );
+    const tieneBinance = [...nombresUnicos].some((n) => n.includes('binance'));
+
+    if (budgetData.length !== 4 || !tieneBinance) {
       await supabase.from('budget_plan').delete().neq('id', 0);
       const { data: inserted } = await supabase.from('budget_plan').insert(DEFAULT_BUDGET).select();
       if (inserted) budgetData = inserted;
